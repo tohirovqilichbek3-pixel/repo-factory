@@ -10,6 +10,7 @@ The workflow is paused by default. To enable it:
    secret. Its token must belong to `tohirovqilichbek3-pixel` and be allowed to
    list and create private repositories.
 2. Add the Actions variable `REPO_FACTORY_ENABLED` with the value `true`.
+3. In **Actions**, enable the **Create private repositories** workflow.
 
 The workflow also supports manual dispatch, but the same enable variable and
 secret are required. Never put the token directly in this repository.
