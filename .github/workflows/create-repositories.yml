@@ -1,0 +1,66 @@
+name: Create private repositories
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: repo-factory
+  cancel-in-progress: false
+
+jobs:
+  create-repository:
+    if: ${{ vars.REPO_FACTORY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      GH_TOKEN: ${{ secrets.REPO_FACTORY_TOKEN }}
+      OWNER: tohirovqilichbek3-pixel
+    steps:
+      - name: Create the next private repository
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Add the REPO_FACTORY_TOKEN Actions secret before enabling this workflow."
+            exit 1
+          fi
+
+          actual_owner="$(gh api user --jq '.login')"
+          if [[ "$actual_owner" != "$OWNER" ]]; then
+            echo "::error::The token belongs to '$actual_owner', not '$OWNER'."
+            exit 1
+          fi
+
+          repo_list="$RUNNER_TEMP/repo-factory-repositories.tsv"
+          gh api --paginate '/user/repos?per_page=100' \
+            --jq '.[] | [.name, (.private | tostring)] | @tsv' > "$repo_list"
+
+          declare -A repo_privacy=()
+          while IFS=$'\t' read -r name is_private; do
+            [[ -n "$name" ]] && repo_privacy["$name"]="$is_private"
+          done < "$repo_list"
+
+          for ((number = 1; number <= 100; number++)); do
+            printf -v name 'repo-factory-%03d' "$number"
+            if [[ -n "${repo_privacy[$name]+exists}" ]]; then
+              if [[ "${repo_privacy[$name]}" != "true" ]]; then
+                echo "::error::'$name' already exists but is not private; refusing to modify it."
+                exit 1
+              fi
+              continue
+            fi
+
+            gh api --method POST /user/repos \
+              -f "name=$name" \
+              -f "description=Created by repo-factory." \
+              -F private=true \
+              --jq '"Created \(.full_name) (private=\(.private))."'
+            exit 0
+          done
+
+          echo "All 100 repositories already exist; nothing to create."
