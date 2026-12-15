@@ -46,7 +46,7 @@ jobs:
           done < "$repo_list"
 
           for ((number = 1; number <= 100; number++)); do
-            printf -v name 'repo-factory-%03d' "$number"
+            name="$number"
             if [[ -n "${repo_privacy[$name]+exists}" ]]; then
               if [[ "${repo_privacy[$name]}" != "true" ]]; then
                 echo "::error::'$name' already exists but is not private; refusing to modify it."
@@ -57,7 +57,7 @@ jobs:
 
             gh api --method POST /user/repos \
               -f "name=$name" \
-              -f "description=Created by repo-factory." \
+              -f "description=Private repository $name, created by repo-factory." \
               -F private=true \
               --jq '"Created \(.full_name) (private=\(.private))."'
             exit 0

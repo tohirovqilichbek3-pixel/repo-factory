@@ -1,8 +1,11 @@
 # repo-factory
 
-Creates up to 100 private repositories in the `tohirovqilichbek3-pixel` account,
-one repository per five-minute scheduled run. Names are `repo-factory-001`
-through `repo-factory-100`; once all exist, later runs do nothing.
+Creates up to 100 separate private repositories in the `tohirovqilichbek3-pixel`
+account, one repository per five-minute scheduled run. New repositories are
+named `1` through `100` and appear individually in the account's repository
+list. The earlier `repo-factory-001` through `repo-factory-003` repositories
+remain separate and unchanged. Once numbered repositories `1` through `100`
+exist, later runs do nothing.
 
 The workflow is paused by default. To enable it:
 
